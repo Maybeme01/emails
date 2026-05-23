@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُعالج الاشتراكات الذكي | Space Edition</title>
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --card-bg: rgba(15, 23, 42, 0.8);
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --text-main: #f8fafc;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خلفية النجوم المتحركة */
+        #star-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111827 0%, #020617 100%);
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: moveUp linear infinite;
+        }
+
+        @keyframes moveUp {
+            from { transform: translateY(100vh); }
+            to { transform: translateY(-10vh); }
+        }
+
+        /* الحاوية الزجاجية */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            margin: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(to left, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        textarea, select, input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            padding: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        textarea:focus, select:focus, input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        /* خانة الباسورد المخفية */
+        #passwordContainer {
+            display: none;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-process {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-process:hover {
+            transform: scale(1.02);
+            filter: brightness(1.2);
+        }
+
+        /* المخرجات */
+        .output-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        #resultBox {
+            width: 100%;
+            height: 250px;
+            background: #000;
+            color: #4ade80;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            border: 1px solid #10b98144;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: #4ade80;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-weight: bold;
+            float: left;
+        }
+    </style>
+</head>
+<body>
+
+<div id="star-field"></div>
+
+<div class="container">
+    <header>
+        <h1>Maybe Faisal</h1>
+    </header>
+
+    <div class="form-group">
+        <label>ضع الإيميلات هنا (كل إيميل في سطر):</label>
+        <textarea id="emailsInput" placeholder="example@mail.com"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label>اختر الخدمة:</label>
+        <select id="serviceSelect" onchange="togglePasswordInput()">
+            <option value="osn">أوسن (OSN)</option>
+            <option value="shahid">شاهد (Shahid)</option>
+            <option value="netflix">نتفليكس (Netflix)</option>
+        </select>
+    </div>
+
+    <div class="form-group" id="passwordContainer">
+        <label>كلمة المرور المراد تثبيتها للحسابات:</label>
+        <input type="text" id="customPassword" placeholder="مثال: Aa123123">
+    </div>
+
+    <button class="btn-process" onclick="processAll()">ابدأ المعالجة</button>
+
+    <div class="output-section" id="outputSection">
+        <button class="copy-btn" onclick="copyResult()">نسخ القائمة ✅</button>
+        <div style="clear: both;"></div>
+        <div id="resultBox"></div>
+    </div>
+</div>
+
+<script>
+    // توليد النجوم
+    const starField = document.getElementById('star-field');
+    for (let i = 0; i < 120; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 'px';
+        star.style.width = size;
+        star.style.height = size;
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.animationDuration = (Math.random() * 20 + 10) + 's';
+        star.style.animationDelay = (Math.random() * 10) + 's';
+        starField.appendChild(star);
+    }
+
+    // إظهار/إخفاء خانة الباسورد
+    function togglePasswordInput() {
+        const service = document.getElementById('serviceSelect').value;
+        const passContainer = document.getElementById('passwordContainer');
+        if (service === 'shahid' || service === 'netflix') {
+            passContainer.style.display = 'block';
+        } else {
+            passContainer.style.display = 'none';
+        }
+    }
+
+    function processAll() {
+        const input = document.getElementById('emailsInput').value.trim();
+        const service = document.getElementById('serviceSelect').value;
+        const pass = document.getElementById('customPassword').value || "Aa123123";
+        const lines = input.split('\n').filter(l => l.trim() !== "");
+        
+        if (!input) return alert("الرجاء إدخال البيانات");
+
+        let results = [];
+        lines.forEach(line => {
+            const entry = line.trim();
+            if (service === 'shahid') {
+                for(let i=1; i<=4; i++) results.push(`الايميل: ${entry} | كلمة المرور: ${pass} | بروفايل ${i}`);
+            } 
+            else if (service === 'netflix') {
+                for(let i=1; i<=5; i++) results.push(`الايميل: ${entry} | كلمة المرور: ${pass} | بروفايل ${i}`);
+            }
+            else if (service === 'osn') {
+                for(let i=1; i<=5; i++) results.push(`الايميل: ${entry} | بروفايل ${i} | تواصل مع الدعم للكود`);
+
+            }
+        });
+
+        document.getElementById('resultBox').innerText = results.join('\n');
+        document.getElementById('outputSection').style.display = 'block';
+    }
+
+    function copyResult() {
+        const text = document.getElementById('resultBox').innerText;
+        navigator.clipboard.writeText(text);
+        alert("تم نسخ النتائج!");
+    }
+</script>
+
+</body>
+</html>
